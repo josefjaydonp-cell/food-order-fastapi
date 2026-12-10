@@ -33,7 +33,6 @@
     <div id="authMsg">Status: Not Logged In (Locked)</div>
   </div>
 
-  <!-- Admin-Only Approval & Rejection Box -->
   <div class="box" id="adminPanel" style="display:none; border-color: #16a34a;">
     <h3>Admin Panel: Manage Users</h3>
     <table>
@@ -88,7 +87,7 @@
     async function signup() {
       const u = document.getElementById("user").value;
       const p = document.getElementById("pass").value;
-      const res = await fetch(`http://127.0.0.1:8000/signup?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`, { method: "POST" });
+      const res = await fetch(`/signup?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`, { method: "POST" });
       const data = await res.json();
       updateAuthUI(res.ok ? data.status : `Sign Up Failed: ${data.detail}`);
       if (res.ok && currentRole === "admin") loadUsers();
@@ -97,7 +96,7 @@
     async function login() {
       const u = document.getElementById("user").value;
       const p = document.getElementById("pass").value;
-      const res = await fetch(`http://127.0.0.1:8000/login?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`, { method: "POST" });
+      const res = await fetch(`/login?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
         updateAuthUI(`Login Blocked: ${data.detail}`);
@@ -123,7 +122,7 @@
     }
 
     async function loadUsers() {
-      const res = await fetch("http://127.0.0.1:8000/users", {
+      const res = await fetch("/users", {
         headers: { "Authorization": `Bearer ${token}` }
       });
       if (!res.ok) return;
@@ -145,7 +144,7 @@
     }
 
     async function approveUser(userId) {
-      await fetch(`http://127.0.0.1:8000/users/${userId}/approve`, {
+      await fetch(`/users/${userId}/approve`, {
         method: "PUT",
         headers: { "Authorization": `Bearer ${token}` }
       });
@@ -153,7 +152,7 @@
     }
 
     async function rejectUser(userId) {
-      await fetch(`http://127.0.0.1:8000/users/${userId}`, {
+      await fetch(`/users/${userId}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
       });
@@ -161,7 +160,7 @@
     }
 
     async function loadOrders() {
-      const res = await fetch("http://127.0.0.1:8000/orders", {
+      const res = await fetch("/orders", {
         headers: { "Authorization": `Bearer ${token}` }
       });
       if (!res.ok) {
@@ -186,14 +185,14 @@
     async function orderFood() {
       const itemId = document.getElementById("item").value;
       const qty = document.getElementById("qty").value;
-      const response = await fetch(`http://127.0.0.1:8000/order?item_id=${itemId}&quantity=${qty}`, { method: "POST" });
+      const response = await fetch(`/order?item_id=${itemId}&quantity=${qty}`, { method: "POST" });
       const data = await response.json();
       document.getElementById("result").innerText = `${data.status}! ${data.quantity} x ${data.item} = ${data.total_amount}`;
       loadOrders();
     }
 
     async function deleteOrder(orderId) {
-      const res = await fetch(`http://127.0.0.1:8000/orders/${orderId}`, {
+      const res = await fetch(`/orders/${orderId}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
       });
